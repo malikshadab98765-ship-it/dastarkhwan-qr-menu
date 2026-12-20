@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17120f">
+<title>DASTARKHWAN | Order on WhatsApp</title>
+<style>
+:root{--bg:#f7f4ef;--ink:#211a16;--muted:#776d65;--gold:#b8843d;--green:#177245;--card:#fff;--line:#e8dfd5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+header{background:#17120f;color:#fff;padding:25px 16px 22px;text-align:center;border-bottom:4px solid var(--gold)}
+.brand{font-family:Georgia,serif;font-weight:800;font-size:clamp(30px,8vw,46px);letter-spacing:2px}
+.sub{font-size:12px;letter-spacing:2px;margin-top:6px;color:#e8d8c2}
+.tag{margin:16px auto 0;max-width:520px;color:#f2e8db;font-size:14px;line-height:1.5}
+.wrap{max-width:850px;margin:auto;padding:16px}
+.notice{background:#fff8e9;border:1px solid #ead7b5;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin:14px 0}
+h2{font-family:Georgia,serif;font-size:24px;margin:22px 0 12px}
+.category{margin:20px 0}.category h3{font-size:17px;margin:0 0 10px;color:#6b431e;border-bottom:1px solid var(--line);padding-bottom:7px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0;display:flex;gap:12px;align-items:center}
+.info{flex:1;min-width:0}.name{font-weight:700;font-size:15px}.desc{font-size:12px;color:var(--muted);margin-top:4px}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+select,.qty{border:1px solid #d9cfc4;border-radius:8px;background:#fff;padding:8px;font-size:13px;color:var(--ink)}
+.qty{width:58px}.add{background:#211a16;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-weight:700}
+.price{font-weight:700;color:#80551f;white-space:nowrap}
+.cart{position:sticky;bottom:0;background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;padding:13px;margin:22px -16px 0;box-shadow:0 -5px 22px #00000012}
+.carthead{display:flex;justify-content:space-between;align-items:center;font-weight:700}.cartline{font-size:13px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line)}
+.total{font-size:18px;font-weight:800;margin:12px 0}
+.primary{display:block;width:100%;background:#177245;color:#fff;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:14px;font-size:15px;font-weight:800}
+.secondary{background:#eee7df;color:#33271e;border:0;border-radius:8px;padding:8px 10px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.form input,.form textarea{width:100%;border:1px solid #d9cfc4;border-radius:9px;padding:11px;font:inherit;font-size:14px}
+.form textarea{grid-column:1/-1;min-height:66px;resize:vertical}
+.full{grid-column:1/-1}.empty{color:var(--muted);font-size:13px;padding:10px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px 110px}
+@media(min-width:650px){.menugrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.cart{margin-left:0;margin-right:0;border-radius:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">DASTARKHWAN</div>
+ <div class="sub">A FAMILY CHICKEN RESTAURANT</div>
+ <div class="tag">Fresh food, easy ordering.<br>Choose your food and send your order directly on WhatsApp.</div>
+</header>
+<main class="wrap">
+ <div class="notice"><b>How to order:</b> Select your food, choose size and quantity, add it to your cart, then send the order on WhatsApp. Your order is confirmed only after the restaurant replies.</div>
+ <h2>Our Menu</h2>
+ <div id="menu"></div>
+ <section class="cart" id="cart">
+  <div class="carthead"><span>Your Order</span><span id="count">0 items</span></div>
+  <div id="cartLines" class="empty">Your cart is empty. Add something delicious!</div>
+  <div class="total" id="total">Total: ₹0</div>
+  <div class="form">
+   <input id="customer" placeholder="Your name *" autocomplete="name">
+   <input id="phone" placeholder="Your phone number *" inputmode="tel" autocomplete="tel">
+   <textarea id="address" placeholder="Delivery address / landmark *"></textarea>
+   <textarea id="note" placeholder="Special instructions (optional)"></textarea>
+  </div>
+  <button class="primary" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button>
+  <div class="desc" style="text-align:center;margin-top:8px">WhatsApp will open with your order. Please press Send there.</div>
+ </section>
+</main>
+<footer>DASTARKHWAN A FAMILY CHICKEN RESTAURANT<br>Chutmalpur, Saharanpur, Uttar Pradesh</footer>
+<script>
+// Confirm the restaurant WhatsApp number before publishing. Use country code 91, without + or spaces.
+const RESTAURANT_WHATSAPP = "919997475308";
+const menu = [
+ {category:"TANDOORI & GRILLED",items:[
+  ["Chicken Afghani",[["Quarter",170],["Half",340],["Full",650]]],
+  ["Malai Tikka",[["Quarter",180],["Half",360],["Full",680]]],
+  ["Chicken Tikka",[["Quarter",160],["Half",320],["Full",640]]],
+  ["Chicken Tandoori",[["Quarter",150],["Half",300],["Full",600]]],
+  ["Chicken Alfam",[["Quarter",150],["Half",300],["Full",600]]],
+  ["Alfam Afghani",[["Quarter",170],["Half",340],["Full",660]]],
+  ["Chicken Sizzler",[["Quarter",180],["Half",340],["Full",680]]],
+  ["Chicken Seekh Kebab",[["Plate",140]]],
+  ["Malai Kebab",[["Plate",160]]]
+ ]},
+ {category:"CHICKEN GRAVY & MAIN COURSE",items:[
+  ["Chicken Changezi",[["Quarter",150],["Half",300],["Full",600]]],
+  ["Chicken Korma",[["Quarter",150],["Half",300],["Full",600]]],
+  ["Butter Chicken",[["Quarter",160],["Half",320],["Full",640]]],
+  ["Chicken Kali Mirch",[["Quarter",160],["Half",320],["Full",640]]],
+  ["Chicken Chilli",[["Quarter",170],["Half",340],["Full",650]]],
+  ["Chicken Keema",[["Quarter",170],["Half",340],["Full",670]]],
+  ["Chicken Raja",[["Quarter",220],["Half",440],["Full",850]]],
+  ["Lemon Chicken",[["Quarter",160],["Half",320],["Full",640]]],
+  ["Kadhai Chicken",[["Quarter",170],["Half",340],["Full",660]]],
+  ["Chicken Fry",[["1 kg",360]]]
+ ]},
+ {category:"PANEER",items:[
+  ["Shahi Paneer",[["Quarter",150],["Half",300],["Full",600]]],
+  ["Kashmiri Paneer",[["Quarter",130],["Half",260],["Full",520]]],
+  ["Kadhai Paneer",[["Quarter",170],["Half",340],["Full",680]]]
+ ]},
+ {category:"BIRYANI",items:[
+  ["Dastarkhwan Special Biryani",[["1 kg",240]]]
+ ]},
+ {category:"BREADS",items:[
+  ["Simple Naan",[["Piece",7]]],
+  ["Butter Naan",[["Piece",10]]],
+  ["Rumali Roti",[["Piece",10]]]
+ ]},
+ {category:"SHAWARMA & DESSERT",items:[
+  ["Chicken Shawarma",[["Piece",70]]],
+  ["Kulhad Kheer — Small",[["Bowl",30]]],
+  ["Kulhad Kheer — Large",[["Bowl",40]]]
+ ]}
+];
+let cart=[];
+const rupee=n=>"₹"+Number(n).toLocaleString("en-IN");
+function renderMenu(){
+ const host=document.getElementById("menu");
+ host.innerHTML=menu.map((group,gi)=>`<section class="category"><h3>${group.category}</h3><div class="menugrid">${group.items.map((it,ii)=>`<article class="item"><div class="info"><div class="name">${it[0]}</div><div class="controls"><select id="v-${gi}-${ii}">${it[1].map((v,vi)=>`<option value="${vi}">${v[0]} — ${rupee(v[1])}</option>`).join("")}</select><input class="qty" id="q-${gi}-${ii}" type="number" min="1" max="99" value="1"><button class="add" onclick="add(${gi},${ii})">ADD</button></div></div></article>`).join("")}</div></section>`).join("");
+}
+function add(gi,ii){
+ const it=menu[gi].items[ii],vi=Number(document.getElementById(`v-${gi}-${ii}`).value),qty=Math.max(1,Math.min(99,Number(document.getElementById(`q-${gi}-${ii}`).value)||1)),v=it[1][vi];
+ const key=it[0]+"|"+v[0],old=cart.find(x=>x.key===key);
+ if(old)old.qty=Math.min(99,old.qty+qty);else cart.push({key,name:it[0],variant:v[0],price:v[1],qty});
+ renderCart();
+}
+function renderCart(){
+ document.getElementById("count").textContent=cart.reduce((s,x)=>s+x.qty,0)+" items";
+ const host=document.getElementById("cartLines");
+ host.innerHTML=cart.length?cart.map((x,i)=>`<div class="cartline"><b>${x.name}</b> · ${x.variant} × ${x.qty} = ${rupee(x.price*x.qty)} <button class="secondary" onclick="removeItem(${i})">Remove</button></div>`).join(""):'<div class="empty">Your cart is empty. Add something delicious!</div>';
+ document.getElementById("total").textContent="Total: "+rupee(cart.reduce((s,x)=>s+x.price*x.qty,0));
+}
+function removeItem(i){cart.splice(i,1);renderCart()}
+function sendOrder(){
+ if(!cart.length){alert("Please add at least one menu item.");return}
+ const name=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim(),note=document.getElementById("note").value.trim();
+ if(!name||!phone||!address){alert("Please enter your name, phone number and delivery address.");return}
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ let msg=`*DASTARKHWAN — NEW FOOD ORDER*%0A%0A*Customer:* ${encodeURIComponent(name)}%0A*Phone:* ${encodeURIComponent(phone)}%0A*Delivery address:* ${encodeURIComponent(address)}%0A%0A*ORDER DETAILS*%0A`;
+ cart.forEach((x,i)=>{msg+=`${i+1}. ${encodeURIComponent(x.name)} (${encodeURIComponent(x.variant)}) × ${x.qty} = ${rupee(x.price*x.qty)}%0A`});
+ msg+=`%0A*TOTAL: ${rupee(total)}*`;
+ if(note)msg+=`%0A*Note:* ${encodeURIComponent(note)}`;
+ msg+=`%0A%0APlease confirm availability, delivery charge and estimated delivery time.`;
+ window.location.href=`https://wa.me/${RESTAURANT_WHATSAPP}?text=${msg}`;
+}
+renderMenu();renderCart();
+</script>
+</body>
+</html>
