@@ -22,7 +22,7 @@ h2{font-family:Georgia,serif;font-size:24px;margin:22px 0 12px}
 select,.qty{border:1px solid #d9cfc4;border-radius:8px;background:#fff;padding:8px;font-size:13px;color:var(--ink)}
 .qty{width:58px}.add{background:#211a16;color:#fff;border:0;border-radius:8px;padding:9px 12px;font-weight:700}
 .price{font-weight:700;color:#80551f;white-space:nowrap}
-.cart{position:sticky;bottom:0;background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;padding:13px;margin:22px -16px 0;box-shadow:0 -5px 22px #00000012}
+.cart{display:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:22px 0 0;box-shadow:0 4px 18px #0000000d}.cart.open{display:block}.cartbar{display:none;position:fixed;z-index:50;left:12px;right:12px;bottom:12px;background:#177245;color:#fff;border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:800;box-shadow:0 5px 22px #0003;justify-content:space-between;align-items:center}.cartbar.visible{display:flex}
 .carthead{display:flex;justify-content:space-between;align-items:center;font-weight:700}.cartline{font-size:13px;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line)}
 .total{font-size:18px;font-weight:800;margin:12px 0}
 .primary{display:block;width:100%;background:#177245;color:#fff;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:14px;font-size:15px;font-weight:800}
@@ -31,7 +31,7 @@ select,.qty{border:1px solid #d9cfc4;border-radius:8px;background:#fff;padding:8
 .form input,.form textarea{width:100%;border:1px solid #d9cfc4;border-radius:9px;padding:11px;font:inherit;font-size:14px}
 .form textarea{grid-column:1/-1;min-height:66px;resize:vertical}
 .full{grid-column:1/-1}.empty{color:var(--muted);font-size:13px;padding:10px 0}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px 110px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px 28px}
 @media(min-width:650px){.menugrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.cart{margin-left:0;margin-right:0;border-radius:14px}}
 </style>
 </head>
@@ -45,6 +45,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px 110
  <div class="notice"><b>How to order:</b> Select your food, choose size and quantity, add it to your cart, then send the order on WhatsApp. Your order is confirmed only after the restaurant replies.</div>
  <h2>Our Menu</h2>
  <div id="menu"></div>
+ <button class="cartbar" id="cartbar" type="button" aria-label="View your cart and checkout" onclick="toggleCart()"><span>VIEW CART</span><span id="barSummary">0 items · ₹0</span></button>
  <section class="cart" id="cart">
   <div class="carthead"><span>Your Order</span><span id="count">0 items</span></div>
   <div id="cartLines" class="empty">Your cart is empty. Add something delicious!</div>
@@ -57,6 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px 110
   </div>
   <button class="primary" onclick="sendOrder()">SEND ORDER ON WHATSAPP</button>
   <div class="desc" style="text-align:center;margin-top:8px">WhatsApp will open with your order. Please press Send there.</div>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="toggleCart(false)">CLOSE CART</button>
  </section>
 </main>
 <footer>DASTARKHWAN A FAMILY CHICKEN RESTAURANT<br>Chutmalpur, Saharanpur, Uttar Pradesh</footer>
@@ -118,8 +120,19 @@ function add(gi,ii){
  if(old)old.qty=Math.min(99,old.qty+qty);else cart.push({key,name:it[0],variant:v[0],price:v[1],qty});
  renderCart();
 }
+function toggleCart(force){
+ const panel=document.getElementById("cart");
+ const open=typeof force==="boolean"?force:!panel.classList.contains("open");
+ panel.classList.toggle("open",open);
+ if(open) panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function renderCart(){
- document.getElementById("count").textContent=cart.reduce((s,x)=>s+x.qty,0)+" items";
+ const itemCount=cart.reduce((s,x)=>s+x.qty,0);
+ const totalAmount=cart.reduce((s,x)=>s+x.price*x.qty,0);
+ document.getElementById("count").textContent=itemCount+" items";
+ document.getElementById("barSummary").textContent=itemCount+" items · "+rupee(totalAmount);
+ document.getElementById("cartbar").classList.toggle("visible",itemCount>0);
+
  const host=document.getElementById("cartLines");
  host.innerHTML=cart.length?cart.map((x,i)=>`<div class="cartline"><b>${x.name}</b> · ${x.variant} × ${x.qty} = ${rupee(x.price*x.qty)} <button class="secondary" onclick="removeItem(${i})">Remove</button></div>`).join(""):'<div class="empty">Your cart is empty. Add something delicious!</div>';
  document.getElementById("total").textContent="Total: "+rupee(cart.reduce((s,x)=>s+x.price*x.qty,0));
